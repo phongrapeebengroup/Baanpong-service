@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baanpong - จองคิวขายสินค้า</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- LINE LIFF SDK -->
+    <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f0fdf4; /* Very light green bg */
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* Smooth Fade In Animation */
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+
+        /* Custom Input Style */
+        .modern-input {
+            transition: all 0.3s ease;
+        }
+        .modern-input:focus {
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* Hide Scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen relative overflow-x-hidden">
+
+    <!-- Background Decorative Blobs -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] right-[-10%] w-64 h-64 bg-green-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-[-10%] left-[-10%] w-64 h-64 bg-teal-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="relative bg-gradient-to-br from-emerald-600 to-teal-600 text-white pb-24 rounded-b-[2.5rem] shadow-xl overflow-hidden">
+        <!-- Pattern Overlay -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="max-w-md mx-auto px-6 py-8 relative z-10">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Baanpong</h1>
+                    <p class="text-emerald-100 text-sm font-light">Recycling Service</p>
+                </div>
+                <!-- Profile Image -->
+                <div id="userProfile" class="hidden transition-all duration-500 ease-out transform scale-90 opacity-0">
+                    <img id="displayImage" src="" alt="Profile" class="w-10 h-10 rounded-full border-2 border-white shadow-md">
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h2 class="text-3xl font-bold leading-tight">เปลี่ยนสิ่งของ <br/>ให้เป็นรายได้</h2>
+                <p class="mt-2 text-emerald-100 text-sm opacity-90">บริการรับซื้อถึงหน้าบ้าน สะดวก รวดเร็ว</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content (Floating Card) -->
+    <main class="max-w-md mx-auto px-4 -mt-20 relative z-20 pb-12">
+        
+        <form id="bookingForm" class="space-y-6">
+            
+            <!-- Card 1: Contact Info -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg border border-white/50 p-6 fade-in-up delay-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm">
+                        <i class="ph ph-user text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">ข้อมูลผู้ขาย</h3>
+                        <p class="text-xs text-slate-400">กรุณาระบุข้อมูลสำหรับติดต่อกลับ</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Name -->
+                    <div class="relative group">
+                        <label class="text-xs font-semibold text-slate-500 ml-1 mb-1 block">ชื่อ-นามสกุล</label>
+                        <div class="relative">
+                            <i class="ph ph-identification-card absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                            <input type="text" id="fullName" required placeholder="คุณลูกค้า ใจดี" 
+                                class="modern-input w-full pl-11 pr-4 py-3 bg-slate-50 border-transparent rounded-xl text-slate-700 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-0 text-sm font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="relative group">
+                        <label class="text-xs font-semibold text-slate-500 ml-1 mb-1 block">เบอร์โทรศัพท์</label>
+                        <div class="relative">
+                            <i class="ph ph-phone absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                            <input type="tel" id="phoneNumber" required placeholder="08x-xxx-xxxx" pattern="[0-9]{10}"
+                                class="modern-input w-full pl-11 pr-4 py-3 bg-slate-50 border-transparent rounded-xl text-slate-700 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-0 text-sm font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="relative group">
+                        <label class="text-xs font-semibold text-slate-500 ml-1 mb-1 block">สถานที่รับสินค้า</label>
+                        <div class="relative">
+                            <i class="ph ph-map-pin absolute left-4 top-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors"></i>
+                            <textarea id="address" rows="3" required placeholder="บ้านเลขที่, หมู่บ้าน, จุดสังเกต..."
+                                class="modern-input w-full pl-11 pr-4 py-3 bg-slate-50 border-transparent rounded-xl text-slate-700 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-0 text-sm font-medium resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="relative group">
+                        <label class="text-xs font-semibold text-slate-500 ml-1 mb-1 block">วันที่จองคิว</label>
+                        <div class="relative">
+                            <i class="ph ph-calendar-check absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500"></i>
+                            <input type="date" id="bookingDate" readonly 
+                                class="w-full pl-11 pr-4 py-3 bg-emerald-50/50 border border-emerald-100 rounded-xl text-emerald-700 font-semibold cursor-not-allowed">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Materials -->
+            <div class="bg-white/90 backdrop-blur-sm rounded-3xl shadow-lg border border-white/50 p-6 fade-in-up delay-200">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-sm">
+                        <i class="ph ph-recycle text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-800">รายการสิ่งของรีไซเคิล</h3>
+                        <p class="text-xs text-slate-400">ระบุปริมาณโดยประมาณ (ชิ้น/กก.)</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4" id="materialsList">
+                    <!-- Javascript will inject items here -->
+                </div>
+
+                <!-- Other -->
+                <div class="pt-4 mt-2 border-t border-slate-100">
+                    <label class="text-xs font-semibold text-slate-500 ml-1 mb-2 block">อื่นๆ (ถ้ามี)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="otherName" placeholder="ระบุชื่อ" class="flex-1 px-4 py-3 bg-slate-50 rounded-xl border-transparent focus:bg-white focus:ring-2 focus:ring-emerald-500 text-sm modern-input">
+                        <input type="number" id="otherQty" placeholder="จำนวน" class="w-24 px-4 py-3 bg-slate-50 rounded-xl border-transparent focus:bg-white focus:ring-2 focus:ring-emerald-500 text-sm text-center modern-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="fade-in-up delay-300 pt-2 pb-6">
+                <button type="submit" class="group relative w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/30 transition-all duration-300 transform hover:scale-[1.02] active:scale-95 flex justify-center items-center gap-3 overflow-hidden">
+                    <div class="absolute inset-0 bg-white/20 group-hover:translate-x-full transition-transform duration-500 ease-in-out -skew-x-12 transform origin-left"></div>
+                    <span class="relative z-10 text-lg">ยืนยันการจองคิว</span>
+                    <i class="ph ph-paper-plane-right text-xl relative z-10 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+                <p class="text-center text-xs text-slate-400 mt-4">ระบบจะส่งข้อมูลยืนยันไปยังห้องแชทของคุณ</p>
+            </div>
+
+        </form>
+    </main>
+
+    <script>
+        // --- Configuration ---
+        const LIFF_ID = "2008569316-d0PvzDWY"; // ใส่ LIFF ID ที่นี่
+
+        // --- Data Definitions with Icons ---
+        const materials = [
+            // Aluminum -> cylinder
+            { id: 'aluminum', label: 'อลูมิเนียมกระป๋อง', icon: 'ph-cylinder' }, 
+            // PET -> bottle (Verified as bottle icon)
+            { id: 'pet', label: 'ขวด PET (ใส)', icon: 'ph-bottle' }, 
+            // Cardboard -> package
+            { id: 'cardboard', label: 'กระดาษลัง', icon: 'ph-package' }, 
+            // Glass -> beer-bottle (To differentiate from PET)
+            { id: 'glass_mixed', label: 'ขวดแก้วรวม', icon: 'ph-beer-bottle' }, 
+            // Glass Crate -> archive-box
+            { id: 'glass_crate', label: 'ขวดแก้วพร้อมลัง', icon: 'ph-archive-box' } 
+        ];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initDate();
+            renderMaterials();
+            initializeLiff();
+        });
+
+        function initDate() {
+            const dateInput = document.getElementById('bookingDate');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        }
+
+        function renderMaterials() {
+            const container = document.getElementById('materialsList');
+            let html = '';
+            materials.forEach(item => {
+                html += `
+                    <div class="flex items-center justify-between p-3 bg-slate-50/80 rounded-2xl border border-transparent hover:border-emerald-200 hover:bg-white transition-all duration-200 group">
+                        <div class="flex items-center gap-3 flex-1">
+                            <div class="w-10 h-10 rounded-xl bg-white text-slate-500 flex items-center justify-center shadow-sm border border-slate-100 group-hover:text-emerald-600 group-hover:border-emerald-100 transition-colors">
+                                <i class="ph ${item.icon} text-2xl"></i>
+                            </div>
+                            <label for="qty_${item.id}" class="text-sm font-medium text-slate-700 cursor-pointer select-none flex-1">
+                                ${item.label}
+                            </label>
+                        </div>
+                        <input type="number" id="qty_${item.id}" name="${item.id}" 
+                            placeholder="-" 
+                            class="w-20 px-3 py-2 bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm text-center font-medium transition-all ml-2" min="0">
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        async function initializeLiff() {
+            if (!LIFF_ID) {
+                console.warn('LIFF ID is missing.');
+                return;
+            }
+            try {
+                await liff.init({ liffId: LIFF_ID });
+                if (liff.isLoggedIn()) {
+                    const profile = await liff.getProfile();
+                    
+                    const profileDiv = document.getElementById('userProfile');
+                    const img = document.getElementById('displayImage');
+                    img.src = profile.pictureUrl;
+                    profileDiv.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        profileDiv.classList.remove('scale-90', 'opacity-0');
+                    }, 100);
+                }
+            } catch (err) {
+                console.error('LIFF Init failed', err);
+            }
+        }
+
+        // --- Form Handling ---
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 1. Gather Data
+            const formData = {
+                contact: {
+                    name: document.getElementById('fullName').value,
+                    phone: document.getElementById('phoneNumber').value,
+                    address: document.getElementById('address').value,
+                    date: document.getElementById('bookingDate').value,
+                },
+                materials: []
+            };
+
+            // 2. Gather Materials
+            let hasMaterials = false;
+            materials.forEach(item => {
+                const qty = document.getElementById(`qty_${item.id}`).value;
+                if (qty && qty.trim() !== '' && parseInt(qty) > 0) {
+                    formData.materials.push({ type: item.label, quantity: qty });
+                    hasMaterials = true;
+                }
+            });
+
+            const otherName = document.getElementById('otherName').value;
+            const otherQty = document.getElementById('otherQty').value;
+            if (otherName && otherQty) {
+                formData.materials.push({ type: `อื่นๆ (${otherName})`, quantity: otherQty });
+                hasMaterials = true;
+            }
+
+            // 3. Validation
+            if (!hasMaterials) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'ยังไม่ได้ระบุรายการ',
+                    text: 'กรุณาระบุจำนวนวัสดุอย่างน้อย 1 รายการ',
+                    confirmButtonText: 'ตกลง',
+                    confirmButtonColor: '#10b981',
+                    customClass: {
+                        popup: 'rounded-2xl',
+                        confirmButton: 'rounded-xl px-6 py-2.5'
+                    }
+                });
+                return;
+            }
+
+            // 4. Submit & Feedback
+            let itemsListText = formData.materials.map(m => `▫️ ${m.type}: ${m.quantity}`).join('\n');
+            const messageText = `✅ ยืนยันการจองคิวขายสินค้า\n\n👤 คุณ: ${formData.contact.name}\n📅 วันที่: ${formData.contact.date}\n📍 สถานที่: ${formData.contact.address}\n📞 โทร: ${formData.contact.phone}\n\n📦 รายการสิ่งของ:\n${itemsListText}\n\nขอบคุณที่ใช้บริการ Baanpong ครับ 🙏`;
+
+            Swal.fire({
+                title: 'กำลังบันทึกข้อมูล...',
+                html: 'กรุณารอสักครู่',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading(),
+                background: '#fff',
+                customClass: { popup: 'rounded-3xl' }
+            });
+
+            setTimeout(async () => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'จองคิวสำเร็จ!',
+                    text: 'เจ้าหน้าที่ได้รับข้อมูลเรียบร้อยแล้ว',
+                    confirmButtonText: 'ปิดหน้าต่าง',
+                    confirmButtonColor: '#10b981',
+                    customClass: {
+                        popup: 'rounded-3xl',
+                        confirmButton: 'rounded-xl px-6 py-3 font-bold shadow-lg shadow-emerald-200'
+                    }
+                }).then(() => {
+                    if (liff.isInClient()) {
+                        liff.sendMessages([{
+                            type: 'text',
+                            text: messageText
+                        }]).then(() => {
+                            liff.closeWindow();
+                        }).catch((err) => {
+                            console.error('Send Msg Error', err);
+                            liff.closeWindow(); 
+                        });
+                    } else {
+                        document.getElementById('bookingForm').reset();
+                        initDate();
+                    }
+                });
+            }, 1200);
+        });
+    </script>
+</body>
+</html>
